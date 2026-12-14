@@ -1,0 +1,15 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "HabitTracker",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "build",
+            "program": "${workspaceFolder}/HabitTracker.engapantio/bin/Debug/net11.0/HabitTracker.engapantio.dll",
+            "cwd": "${workspaceFolder}/HabitTracker.engapantio",
+            "console": "integratedTerminal",
+            "stopAtEntry": false
+        }
+    ]
+}
