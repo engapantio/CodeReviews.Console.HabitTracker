@@ -1,4 +1,5 @@
-﻿using Microsoft.Data.Sqlite;
+﻿using HabitTracker.Models;
+using Microsoft.Data.Sqlite;
 
 namespace HabitTracker;
 
