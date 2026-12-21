@@ -4,64 +4,62 @@ namespace HabitTracker.engapantio;
 
 internal sealed class HabitApp
 {
+    private const string DatabaseFileName = "habit-tracker.db";
+
     private readonly HabitRepository _repository;
 
-    public HabitApp(HabitRepository repository) => _repository = repository;
+    public HabitApp() =>
+        _repository = new HabitRepository(Path.Combine(Environment.CurrentDirectory, DatabaseFileName));
 
     public void Run()
     {
-        var running = true;
-
-        while (running)
+        try
         {
-            ShowMenu();
-            var choice = ConsoleInput.ReadLine("Your choice: ");
-
-            switch (choice)
-            {
-                case "0":
-                    running = false;
-                    break;
-                case "1":
-                    Safely(ViewRecords);
-                    break;
-                case "2":
-                    Safely(AddRecord);
-                    break;
-                case "3":
-                    Safely(UpdateRecord);
-                    break;
-                case "4":
-                    Safely(DeleteRecord);
-                    break;
-                case "5":
-                    Safely(AddHabit);
-                    break;
-                case "6":
-                    Safely(ShowReport);
-                    break;
-                default:
-                    Console.WriteLine("Invalid option. Choose a number from the menu.");
-                    break;
-            }
+            _repository.Initialize();
+            RunMainMenu();
+            Console.WriteLine("Goodbye!");
         }
-
-        Console.WriteLine("Goodbye!");
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            Console.WriteLine($"A fatal error occurred: {ex.Message}");
+        }
     }
 
-    private static void ShowMenu() =>
-        Console.WriteLine(
-            """
+    private static void RunMenu(string title, string exitLabel, IReadOnlyList<MenuItem> items)
+    {
+        while (true)
+        {
+            ShowMenu(title, exitLabel, items);
+            string choice = ConsoleInput.ReadLine("Your choice: ");
 
-            ===== HABIT LOGGER =====
-            1. View records
-            2. Insert record
-            3. Update record
-            4. Delete record
-            5. Create new habit
-            6. Yearly report
-            0. Exit
-            """);
+            if (choice == ConsoleInput.CancelCommand)
+            {
+                return;
+            }
+
+            if (int.TryParse(choice, out int number) && number >= 1 && number <= items.Count)
+            {
+                Safely(items[number - 1].Execute);
+            }
+            else
+            {
+                Console.WriteLine("Invalid option. Choose a number from the menu.");
+            }
+        }
+    }
+
+    private static void ShowMenu(string title, string exitLabel, IReadOnlyList<MenuItem> items)
+    {
+        Console.WriteLine();
+        Console.WriteLine($"===== {title} =====");
+
+        for (var i = 0; i < items.Count; i++)
+        {
+            Console.WriteLine($"{i + 1}. {items[i].Label}");
+        }
+
+        Console.WriteLine($"0. {exitLabel}");
+    }
 
     private static void Safely(Action action)
     {
@@ -89,6 +87,36 @@ internal sealed class HabitApp
                 $"{record.Id,-5}{record.Date.ToString(HabitRepository.DateFormat),-12}{record.HabitName,-18}{record.Quantity,-10}{record.Unit}");
         }
     }
+
+    private void RunMainMenu() =>
+        RunMenu(
+            "HABIT LOGGER",
+            "Exit",
+            [
+                new("Records", RunRecordsMenu),
+                new("Habits", RunHabitsMenu),
+                new("Yearly report", ShowReport)
+            ]);
+
+    private void RunRecordsMenu() =>
+        RunMenu(
+            "RECORDS",
+            "Back",
+            [
+                new("View records", ViewRecords),
+                new("Insert record", AddRecord),
+                new("Update record", UpdateRecord),
+                new("Delete record", DeleteRecord)
+            ]);
+
+    private void RunHabitsMenu() =>
+        RunMenu(
+            "HABITS",
+            "Back",
+            [
+                new("View habits", ViewHabits),
+                new("Create new habit", AddHabit)
+            ]);
 
     private Habit? SelectHabit()
     {
@@ -164,6 +192,22 @@ internal sealed class HabitApp
     }
 
     private void ViewRecords() => ShowRecordsOrNotify();
+
+    private void ViewHabits()
+    {
+        var habits = _repository.GetHabits();
+
+        if (habits.Count == 0)
+        {
+            Console.WriteLine("No habits exist yet.");
+            return;
+        }
+
+        foreach (var habit in habits)
+        {
+            Console.WriteLine($"{habit.Id}. {habit.Name} ({habit.Unit})");
+        }
+    }
 
     private void AddRecord()
     {
@@ -252,4 +296,6 @@ internal sealed class HabitApp
             Console.WriteLine($"{row.HabitName,-18}{row.Occurrences,-8}{row.TotalQuantity} {row.Unit}");
         }
     }
+
+    private sealed record MenuItem(string Label, Action Execute);
 }

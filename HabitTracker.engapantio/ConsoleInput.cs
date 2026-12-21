@@ -50,7 +50,7 @@ internal static class ConsoleInput
                 return value;
             }
 
-            Console.WriteLine($"Enter a whole number between {min} and {max}.");
+            Console.WriteLine(BuildRangeMessage(min, max));
         }
     }
 
@@ -83,4 +83,10 @@ internal static class ConsoleInput
             Console.WriteLine($"Invalid date. Use the format {HabitRepository.DateFormat}.");
         }
     }
+
+    // Without a real upper bound, "between 1 and 2147483647" would only be noise.
+    private static string BuildRangeMessage(int min, int max) =>
+        max == int.MaxValue
+            ? $"Enter a whole number of {min} or more."
+            : $"Enter a whole number between {min} and {max}.";
 }

@@ -134,6 +134,25 @@ public class ConsoleInputTests
     }
 
     [Fact]
+    public void ReadInt_ShowsOpenEndedMessage_WhenNoMaximumIsPassed()
+    {
+        (int? result, string output) = RunWithConsole(["abc", "3"], () => ConsoleInput.ReadInt("Quantity", 1));
+
+        Assert.Equal(3, result);
+        Assert.Contains("Enter a whole number of 1 or more.", output);
+        Assert.DoesNotContain("between", output);
+    }
+
+    [Fact]
+    public void ReadInt_ShowsTwoEndedMessage_WhenRealMaximumIsPassed()
+    {
+        (int? result, string output) = RunWithConsole(["10000", "2026"], () => ConsoleInput.ReadInt("Year", 1, 9999));
+
+        Assert.Equal(2026, result);
+        Assert.Contains("Enter a whole number between 1 and 9999.", output);
+    }
+
+    [Fact]
     public void ReadDate_ParsesExpectedFormat()
     {
         (DateTime? result, _) = RunWithConsole(["2026-12-14"], () => ConsoleInput.ReadDate("Date"));
