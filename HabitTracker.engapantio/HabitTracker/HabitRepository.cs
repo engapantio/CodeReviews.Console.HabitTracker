@@ -1,7 +1,7 @@
 ﻿using System.Globalization;
 using Microsoft.Data.Sqlite;
 
-namespace HabitTracker.engapantio;
+namespace HabitTracker;
 
 internal sealed class HabitRepository
 {

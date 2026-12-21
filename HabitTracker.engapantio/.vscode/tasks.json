@@ -7,7 +7,7 @@
             "type": "process",
             "args": [
                 "build",
-                "${workspaceFolder}/HabitTracker.engapantio/HabitTracker.engapantio.csproj"
+                "${workspaceFolder}/HabitTracker/HabitTracker.csproj"
             ],
             "problemMatcher": "$msCompile"
         }

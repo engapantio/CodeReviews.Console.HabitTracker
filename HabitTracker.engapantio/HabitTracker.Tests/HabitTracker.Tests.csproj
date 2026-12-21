@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Include="..\HabitTracker.engapantio\ConsoleInput.cs" Link="Linked\ConsoleInput.cs" />
+    <Compile Include="..\HabitTracker\ConsoleInput.cs" Link="Linked\ConsoleInput.cs" />
   </ItemGroup>
 
 </Project>

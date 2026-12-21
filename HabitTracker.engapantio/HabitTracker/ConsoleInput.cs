@@ -1,6 +1,6 @@
 ﻿using System.Globalization;
 
-namespace HabitTracker.engapantio;
+namespace HabitTracker;
 
 internal static class ConsoleInput
 {

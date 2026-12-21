@@ -1,6 +1,6 @@
 ﻿using System.Globalization;
 
-namespace HabitTracker.engapantio.Tests;
+namespace HabitTracker.Tests;
 
 // Console.In and Console.Out are process-wide, so these tests must not run in parallel.
 [Collection("Console")]

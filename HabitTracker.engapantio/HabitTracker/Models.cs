@@ -1,4 +1,4 @@
-﻿namespace HabitTracker.engapantio;
+﻿namespace HabitTracker;
 
 internal sealed record Habit(int Id, string Name, string Unit);
 

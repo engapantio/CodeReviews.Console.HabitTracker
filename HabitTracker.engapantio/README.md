@@ -23,11 +23,12 @@ Whole-number prompts without an upper limit say "Enter a whole number of 1 or mo
 
 ## Requirements
 
-- .NET SDK (the version set in `HabitTracker.engapantio.csproj`)
+- .NET SDK (the version set in `HabitTracker.csproj`)
 - No separate SQLite installation. The `Microsoft.Data.Sqlite` NuGet package bundles the native library.
 
 ## Run
 
+    cd HabitTracker
     dotnet run
 
 ## Code structure
@@ -98,9 +99,9 @@ Anything that reaches the final catch in `HabitApp.Run()` ends the program with 
 
 Unit tests use xUnit and cover the input-validation helpers in `ConsoleInput` (`ReadLine`, `ReadRequiredText`, `ReadInt`, `ReadDate`), including the open-ended and two-ended range messages. They don't touch the database. Each test replaces `Console.In` and `Console.Out` with in-memory readers and writers, then checks the returned value and the printed messages.
 
-Run them from the repository root:
+Run them from the `HabitTracker.engapantio` folder:
 
-    dotnet test HabitTracker.engapantio.Tests
+    dotnet test HabitTracker.Tests
 
 The test project compiles `ConsoleInput.cs` directly instead of referencing the app project, and it includes a small `HabitRepository` stub that provides only the `DateFormat` constant. This avoids loading the app assembly, which a Windows Application Control policy blocked on my machine.
 
@@ -121,7 +122,7 @@ Most of the difficulty came from the environment around the code, not the code i
 - **Application Control.** Windows blocked the generated `.exe` in `bin`. Setting `UseAppHost` to false made `dotnet run` start the app through the `.dll` instead.
 - **Misreading my own prompts.** I thought Update was broken. Actually I had entered record ids at the habit-id prompt of Insert. This showed me that the validation message should state which values are valid.
 - **Unit tests and the Application Control block**
-When I added xUnit tests for `ConsoleInput`, all 30 failed. The error was `FileLoadException ... An Application Control policy has blocked this file (0x800711C7)`, and it named `HabitTracker.engapantio.dll` in the test project's `bin` folder. This was the same kind of policy that had earlier blocked the generated `.exe`, which I fixed with `UseAppHost=false`. The tests themselves started and reached the call into `ConsoleInput`, so I knew my test code was not the problem. The test assembly loaded, but the app assembly, which a project reference copies next to it, did not.
+When I added xUnit tests for `ConsoleInput`, all 30 failed. The error was `FileLoadException ... An Application Control policy has blocked this file (0x800711C7)`, and it named `HabitTracker.dll` in the test project's `bin` folder. This was the same kind of policy that had earlier blocked the generated `.exe`, which I fixed with `UseAppHost=false`. The tests themselves started and reached the call into `ConsoleInput`, so I knew my test code was not the problem. The test assembly loaded, but the app assembly, which a project reference copies next to it, did not.
 I worked around it by removing the `ProjectReference` and compiling `ConsoleInput.cs` straight into the test project. `ConsoleInput` uses `HabitRepository.DateFormat`, and I didn't want to pull SQLite into the tests, so I added a small stub with only that constant. After `dotnet clean`, all 30 tests passed.
 The trade-off is that the stub's date format can drift from the real one, and the tests exercise a copy of the source rather than the built app assembly. If I get a machine without the policy, I would switch back to a normal project reference and delete the stub. A cleaner long-term fix is to move shared constants and the validation helpers into a separate class library, which a test project could reference.
 What I took from this: an error like this can come from the environment, not from my code. Reading the stack trace, which showed my tests running up to the assembly load, let me narrow it down before changing anything.
