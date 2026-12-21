@@ -1,13 +1,12 @@
 ﻿using System.Globalization;
+using HabitTracker.Models;
 using Microsoft.Data.Sqlite;
 
-namespace HabitTracker.engapantio;
+namespace HabitTracker;
 
 internal sealed class HabitRepository
 {
     public const string DateFormat = "yyyy-MM-dd";
-
-    private static readonly Random s_random = new();
 
     private readonly string _connectionString;
 
@@ -133,9 +132,9 @@ internal sealed class HabitRepository
 
         for (var i = 0; i < 100; i++)
         {
-            habitIdParameter.Value = habitIds[s_random.Next(habitIds.Count)];
-            dateParameter.Value = FormatDate(DateTime.Today.AddDays(-s_random.Next(0, 365)));
-            quantityParameter.Value = s_random.Next(1, 21);
+            habitIdParameter.Value = habitIds[Random.Shared.Next(habitIds.Count)];
+            dateParameter.Value = FormatDate(DateTime.Today.AddDays(-Random.Shared.Next(0, 365)));
+            quantityParameter.Value = Random.Shared.Next(1, 21);
             command.ExecuteNonQuery();
         }
 

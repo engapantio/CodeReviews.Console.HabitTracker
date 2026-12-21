@@ -6,8 +6,8 @@
             "type": "coreclr",
             "request": "launch",
             "preLaunchTask": "build",
-            "program": "${workspaceFolder}/HabitTracker.engapantio/bin/Debug/net11.0/HabitTracker.engapantio.dll",
-            "cwd": "${workspaceFolder}/HabitTracker.engapantio",
+            "program": "${workspaceFolder}/HabitTracker/bin/Debug/net11.0/HabitTracker.dll",
+            "cwd": "${workspaceFolder}/HabitTracker",
             "console": "integratedTerminal",
             "stopAtEntry": false
         }

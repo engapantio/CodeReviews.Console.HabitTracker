@@ -1,6 +1,6 @@
 ﻿using System.Globalization;
 
-namespace HabitTracker.engapantio.Tests;
+namespace HabitTracker.Tests;
 
 // Console.In and Console.Out are process-wide, so these tests must not run in parallel.
 [Collection("Console")]
@@ -131,6 +131,25 @@ public class ConsoleInputTests
 
         Assert.Equal(int.MaxValue, result);
         Assert.DoesNotContain("Enter a whole number", output);
+    }
+
+    [Fact]
+    public void ReadInt_ShowsOpenEndedMessage_WhenNoMaximumIsPassed()
+    {
+        (int? result, string output) = RunWithConsole(["abc", "3"], () => ConsoleInput.ReadInt("Quantity", 1));
+
+        Assert.Equal(3, result);
+        Assert.Contains("Enter a whole number of 1 or more.", output);
+        Assert.DoesNotContain("between", output);
+    }
+
+    [Fact]
+    public void ReadInt_ShowsTwoEndedMessage_WhenRealMaximumIsPassed()
+    {
+        (int? result, string output) = RunWithConsole(["10000", "2026"], () => ConsoleInput.ReadInt("Year", 1, 9999));
+
+        Assert.Equal(2026, result);
+        Assert.Contains("Enter a whole number between 1 and 9999.", output);
     }
 
     [Fact]

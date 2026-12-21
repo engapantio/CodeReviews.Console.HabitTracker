@@ -1,4 +1,4 @@
-﻿namespace HabitTracker.engapantio;
+﻿namespace HabitTracker;
 
 internal static class HabitRepository
 {
