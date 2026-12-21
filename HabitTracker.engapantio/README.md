@@ -34,6 +34,7 @@ Whole-number prompts without an upper limit say "Enter a whole number of 1 or mo
 ## Code structure
 
 - `Program.cs` uses top-level statements and only starts the app with `new HabitApp().Run();`.
+- `Models/` holds the data records, one per file: `Habit`, `HabitRecord` and `HabitReportRow` (namespace `HabitTracker.Models`).
 - `HabitApp` owns start-up, the menus and the console flow.
 - `HabitRepository` owns every SQL query.
 - `ConsoleInput` handles prompting and input validation.
