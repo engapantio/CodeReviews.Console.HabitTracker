@@ -7,8 +7,19 @@ A console application for logging quantity-based habits (for example, glasses of
 - Create habits with their own unit of measurement.
 - View, insert, update and delete habit records.
 - Yearly report showing how often each habit was logged and the total quantity.
+- Nested menus: a short main menu with a submenu for each area.
 - Seed data (3 habits, 100 random records) on first run.
-- Enter `0` at any prompt to cancel. Type `t` at a date prompt for today.
+- Enter `0` at any prompt to cancel, or to go back or exit from a menu. Type `t` at a date prompt for today.
+
+## Menu
+
+| Menu | Options |
+| ---- | ------- |
+| Main | 1. Records, 2. Habits, 3. Yearly report, 0. Exit |
+| Records | 1. View records, 2. Insert record, 3. Update record, 4. Delete record, 0. Back |
+| Habits | 1. View habits, 2. Create new habit, 0. Back |
+
+Whole-number prompts without an upper limit say "Enter a whole number of 1 or more." Prompts with a real maximum keep the two-ended message, for example "between 1 and 9999" for the year in the report.
 
 ## Requirements
 
@@ -19,11 +30,18 @@ A console application for logging quantity-based habits (for example, glasses of
 
     dotnet run
 
+## Code structure
+
+- `Program.cs` uses top-level statements and only starts the app with `new HabitApp().Run();`.
+- `HabitApp` owns start-up, the menus and the console flow.
+- `HabitRepository` owns every SQL query.
+- `ConsoleInput` handles prompting and input validation.
+
 ## SQLite setup
 
 - **Library:** `Microsoft.Data.Sqlite` (plain ADO.NET, no ORM). All queries are parameterized.
 - **File name:** `habit-tracker.db`.
-- **Creation:** `Program` builds the path and calls `HabitRepository.Initialize()`. It runs `CREATE TABLE IF NOT EXISTS`, so a missing file is created automatically and an existing one is reused.
+- **Creation:** `HabitApp` builds the path and `HabitApp.Run()` calls `HabitRepository.Initialize()`. It runs `CREATE TABLE IF NOT EXISTS`, so a missing file is created automatically and an existing one is reused.
 - **Foreign keys:** SQLite disables them by default. Each connection runs `PRAGMA foreign_keys = ON;` so the `ON DELETE CASCADE` rule on `habit_records` takes effect.
 - **Dates:** Stored as `TEXT` in `yyyy-MM-dd` (ISO 8601). This sorts correctly and works with SQLite's `strftime`, which the yearly report uses.
 
@@ -41,7 +59,7 @@ A console application for logging quantity-based habits (for example, glasses of
 
 ### Database location
 
-The database path is resolved at start-up in `Program.cs`:
+The database path is resolved in the `HabitApp` constructor (`HabitApp.cs`):
 
     Path.Combine(Environment.CurrentDirectory, "habit-tracker.db")
 
@@ -64,7 +82,7 @@ The app validates input and handles the failures I could anticipate:
 
 - Menu choices, numbers and dates are validated and re-prompted until valid.
 - Each menu action catches `SqliteException` (for example a locked or unreachable database) and `FormatException` (malformed stored dates), reports the problem and returns to the menu.
-- `Program.Main` has a last-resort catch that prints a message instead of a stack trace.
+- `HabitApp.Run()` has a last-resort catch that prints a message instead of a stack trace.
 - Duplicate habit names are handled with `INSERT OR IGNORE`.
 
 This reduces crashes but cannot guarantee that every possible exception is handled. Examples of cases that are not specifically handled:
@@ -74,11 +92,11 @@ This reduces crashes but cannot guarantee that every possible exception is handl
 - Console input is closed unexpectedly (`Ctrl+C`, redirected input). End-of-input is treated as "cancel".
 - Out-of-memory conditions are deliberately not caught.
 
-Anything that reaches the final catch in `Program.Main` ends the program with a short message.
+Anything that reaches the final catch in `HabitApp.Run()` ends the program with a short message.
 
 ## Tests
 
-Unit tests use xUnit and cover the input-validation helpers in `ConsoleInput` (`ReadLine`, `ReadRequiredText`, `ReadInt`, `ReadDate`). They don't touch the database. Each test replaces `Console.In` and `Console.Out` with in-memory readers and writers, then checks the returned value and the printed messages.
+Unit tests use xUnit and cover the input-validation helpers in `ConsoleInput` (`ReadLine`, `ReadRequiredText`, `ReadInt`, `ReadDate`), including the open-ended and two-ended range messages. They don't touch the database. Each test replaces `Console.In` and `Console.Out` with in-memory readers and writers, then checks the returned value and the printed messages.
 
 Run them from the repository root:
 
